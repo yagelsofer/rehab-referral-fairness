@@ -1,0 +1,6 @@
+method,accuracy,precision,recall,f1,EO_diff_race,DP_diff_race,min_recall_race,EO_diff_age_group,DP_diff_age_group,min_recall_age_group
+0 Baseline,0.751,0.659,0.481,0.556,0.202,0.175,0.303,0.562,0.419,0.067
+1 Pre: SMOTE,0.726,0.559,0.723,0.631,0.36,0.328,0.394,0.715,0.667,0.167
+2 In: weighted loss,0.72,0.552,0.719,0.624,0.121,0.125,0.667,0.663,0.641,0.207
+3 In: ExpGrad (TPR parity),0.752,0.663,0.473,0.553,0.125,0.12,0.364,0.547,0.407,0.072
+4 Post: group thresholds,0.713,0.541,0.749,0.628,0.17,0.169,0.727,0.685,0.672,0.212
