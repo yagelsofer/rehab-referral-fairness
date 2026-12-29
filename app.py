@@ -63,7 +63,10 @@ header[data-testid="stHeader"] {{ display: none !important; }}
 [data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"], .stTabs, [data-testid="stCaptionContainer"] {{
   direction: {DIR}; text-align: {ALIGN};
 }}
-[data-testid="stSlider"] [data-baseweb="slider"], [data-testid="stNumberInput"] input {{ direction: ltr; }}
+[data-testid="stSlider"], [data-testid="stSlider"] div {{ direction: ltr !important; }}
+[data-testid="stSlider"] label, [data-testid="stSlider"] [data-testid="stWidgetLabel"] {{ width:100%; direction:{DIR} !important; text-align:{ALIGN}; }}
+[data-testid="stSlider"] [data-testid="stWidgetLabel"] * {{ direction:{DIR} !important; text-align:{ALIGN}; }}
+[data-testid="stNumberInput"] input {{ direction: ltr; }}
 [data-testid="stNumberInput"] input {{ text-align: center; }}
 
 /* headings and text */
