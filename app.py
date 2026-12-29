@@ -59,8 +59,11 @@ header[data-testid="stHeader"] {{ display: none !important; }}
 .stTabs [data-baseweb="tab-highlight"] {{ background:{ACCENT} !important; }}
 
 /* direction */
-[data-testid="stMain"] .block-container {{ direction: {DIR}; }}
-[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"], .stTabs, [data-testid="stCaptionContainer"] {{
+[data-testid="stSelectbox"], .stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {{ direction: {DIR}; }}
+.stTabs > div:first-child {{ direction: {DIR}; }}
+[data-testid="stWidgetLabel"] {{ width:100%; }}
+.stTabs [data-baseweb="tab-panel"], [data-testid="stHorizontalBlock"] {{ direction: ltr; }}
+[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"], [data-testid="stCaptionContainer"] {{
   direction: {DIR}; text-align: {ALIGN};
 }}
 [data-testid="stSlider"], [data-testid="stSlider"] div {{ direction: ltr !important; }}
@@ -284,11 +287,18 @@ def reset_form():
 
 
 # ------------------------------------------------------------------ header
+def cols(spec):
+    """st.columns, ordered right-to-left in Hebrew (the page itself stays LTR so sliders work)."""
+    if not HE:
+        return st.columns(spec)
+    return st.columns(spec[::-1] if isinstance(spec, list) else spec)[::-1]
+
+
 def toggle_lang():
     st.session_state["lang"] = "en" if (st.session_state.get("lang") or "he") == "he" else "he"
 
 
-c_sp, c_lang = st.columns([4, 1])
+c_sp, c_lang = cols([4, 1])
 with c_lang:
     st.button("🌐 English" if HE else "🌐 עברית", on_click=toggle_lang, use_container_width=True, key="lang_btn")
 
@@ -321,7 +331,7 @@ def section(icon, title):
 with tab_pred:
     st.markdown(f'<p style="margin:6px 0 4px;">{L("מלאו את פרטי המטופל ביום השחרור, או טענו מטופל לדוגמה:", "Fill in the patient details at discharge, or load an example patient:")}</p>',
                 unsafe_allow_html=True)
-    b1, b2, b3 = st.columns(3)
+    b1, b2, b3 = cols(3)
     b1.button(L("👵 מטופלת בת 80+", "👵 Patient aged 80+"), on_click=apply_preset, args=("old",), use_container_width=True)
     b2.button(L("🧑 מטופל בן 40+ (אותם נתונים)", "🧑 Patient aged 40+ (same data)"), on_click=apply_preset,
               args=("young",), use_container_width=True)
@@ -330,7 +340,7 @@ with tab_pred:
     with st.form("patient", border=False):
         with st.container(border=True):
             section("👤", L("פרטי המטופל", "Patient"))
-            c1, c2 = st.columns(2)
+            c1, c2 = cols(2)
             c1.selectbox(lab("age"), AGES, key="age", format_func=age_txt)
             c2.selectbox(lab("gender"), list(OPTIONS["gender"]), key="gender",
                          format_func=lambda v: opt_txt("gender", v))
@@ -341,7 +351,7 @@ with tab_pred:
 
         with st.container(border=True):
             section("🏥", L("האשפוז הנוכחי", "Current stay"))
-            c1, c2 = st.columns(2)
+            c1, c2 = cols(2)
             c1.slider(lab("time_in_hospital"), 1, 14, key="time_in_hospital")
             c2.slider(lab("number_diagnoses"), 1, 16, key="number_diagnoses")
             c1.slider(lab("num_lab_procedures"), 1, 130, key="num_lab_procedures")
@@ -350,14 +360,14 @@ with tab_pred:
 
         with st.container(border=True):
             section("📅", L("שנה אחרונה לפני האשפוז", "Past year"))
-            c1, c2, c3 = st.columns(3)
+            c1, c2, c3 = cols(3)
             c1.number_input(lab("number_inpatient"), 0, 25, key="number_inpatient")
             c2.number_input(lab("number_emergency"), 0, 80, key="number_emergency")
             c3.number_input(lab("number_outpatient"), 0, 45, key="number_outpatient")
 
         with st.container(border=True):
             section("💉", L("טיפול בסוכרת", "Diabetes care"))
-            c1, c2 = st.columns(2)
+            c1, c2 = cols(2)
             for i, key in enumerate(["A1Cresult", "max_glu_serum", "insulin", "diabetesMed"]):
                 (c1 if i % 2 == 0 else c2).selectbox(lab(key), list(OPTIONS[key]), key=key,
                                                      format_func=lambda v, k=key: opt_txt(k, v))
