@@ -37,6 +37,27 @@ html, body, [class*="css"], .stApp, button, input, textarea, select, label, p, l
 header[data-testid="stHeader"] {{ display: none !important; }}
 .block-container {{ padding-top: 1.6rem; padding-bottom: 4rem; max-width: 860px; }}
 
+/* force a light look even when the OS / browser is in dark mode */
+.stApp, [data-testid="stMain"] {{ background:{PAPER} !important; color:{INK}; color-scheme: light; }}
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="input"] > div, [data-testid="stNumberInput"] input,
+[data-baseweb="base-input"] {{ background:#FFFFFF !important; color:{INK} !important; border-color:{LINE} !important; }}
+[data-baseweb="select"] div, [data-baseweb="select"] span, [data-baseweb="select"] input {{ color:{INK} !important; }}
+[data-testid="stNumberInputContainer"] {{ border:1px solid {LINE} !important; border-radius:8px; }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ border-color:{LINE} !important; }}
+[data-baseweb="select"] svg, [data-testid="stNumberInput"] button svg {{ fill:#94A3B8 !important; color:#94A3B8 !important; }}
+[data-testid="stNumberInput"] button {{ background:#FFFFFF !important; color:{BODY} !important; border-color:{LINE} !important; }}
+[data-testid="stNumberInput"] button:hover {{ background:{ACCENT_SOFT} !important; }}
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li, [data-baseweb="menu"] {{ background:#FFFFFF !important; color:{INK} !important; }}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] {{ background:{ACCENT_SOFT} !important; }}
+[data-testid="stSlider"] [role="slider"] {{ background:{ACCENT} !important; box-shadow:none !important; }}
+[data-testid="stSliderThumbValue"] {{ color:{ACCENT} !important; font-weight:700; }}
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"] {{ color:#94A3B8 !important; }}
+.stButton > button {{ background:#FFFFFF !important; color:{INK} !important; }}
+.stButton > button p {{ color:inherit !important; }}
+.stTabs [data-baseweb="tab"] p {{ color:{BODY}; }}
+.stTabs [aria-selected="true"] p {{ color:{ACCENT} !important; }}
+.stTabs [data-baseweb="tab-highlight"] {{ background:{ACCENT} !important; }}
+
 /* direction */
 [data-testid="stMain"] .block-container {{ direction: {DIR}; }}
 [data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"], .stTabs, [data-testid="stCaptionContainer"] {{
@@ -260,10 +281,13 @@ def reset_form():
 
 
 # ------------------------------------------------------------------ header
-c_sp, c_lang = st.columns([3, 1])
+def toggle_lang():
+    st.session_state["lang"] = "en" if (st.session_state.get("lang") or "he") == "he" else "he"
+
+
+c_sp, c_lang = st.columns([4, 1])
 with c_lang:
-    st.segmented_control("lang", ["he", "en"], default="he", key="lang", label_visibility="collapsed",
-                         format_func=lambda v: "עברית" if v == "he" else "English")
+    st.button("🌐 English" if HE else "🌐 עברית", on_click=toggle_lang, use_container_width=True, key="lang_btn")
 
 st.markdown(f"""
 <div class="hero">
