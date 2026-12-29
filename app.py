@@ -351,12 +351,14 @@ with tab_pred:
 
         with st.container(border=True):
             section("🏥", L("האשפוז הנוכחי", "Current stay"))
-            c1, c2 = cols(2)
-            c1.slider(lab("time_in_hospital"), 1, 14, key="time_in_hospital")
-            c2.slider(lab("number_diagnoses"), 1, 16, key="number_diagnoses")
-            c1.slider(lab("num_lab_procedures"), 1, 130, key="num_lab_procedures")
-            c2.slider(lab("num_medications"), 1, 80, key="num_medications")
-            c1.slider(lab("num_procedures"), 0, 6, key="num_procedures")
+            # number inputs, not sliders: Streamlit's slider draws its thumb mirrored in Hebrew-language browsers
+            c1, c2, c3 = cols(3)
+            c1.number_input(lab("time_in_hospital"), 1, 14, key="time_in_hospital")
+            c2.number_input(lab("number_diagnoses"), 1, 16, key="number_diagnoses")
+            c3.number_input(lab("num_procedures"), 0, 6, key="num_procedures")
+            c1, c2, c3 = cols(3)
+            c1.number_input(lab("num_lab_procedures"), 1, 130, key="num_lab_procedures")
+            c2.number_input(lab("num_medications"), 1, 80, key="num_medications")
 
         with st.container(border=True):
             section("📅", L("שנה אחרונה לפני האשפוז", "Past year"))
