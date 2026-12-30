@@ -19,6 +19,7 @@ DIR, ALIGN, OPP = ("rtl", "right", "left") if HE else ("ltr", "left", "right")
 
 
 def L(he, en):
+    """Return the Hebrew or English text, according to the selected language."""
     return he if HE else en
 
 
@@ -189,6 +190,7 @@ table.cmp tr.win td {{ background:{ACCENT_SOFT}; font-weight:700; }}
 # ------------------------------------------------------------------ model
 @st.cache_resource
 def load_bundle():
+    """Load the chosen model (2b) once and cache it. Looks next to app.py and in models/."""
     for path in ("referral_model.joblib", os.path.join("models", "referral_model.joblib")):
         if os.path.exists(path):
             return joblib.load(path)
@@ -247,15 +249,18 @@ AGES = [f"[{a}-{a + 10})" for a in range(0, 100, 10)]
 
 
 def lab(key):
+    """Field label in the current language."""
     return LABELS[key][0 if HE else 1]
 
 
 def age_txt(a):
+    """Turn an age range from the dataset, e.g. '[70-80)', into '70–80' for display."""
     lo, hi = a[1:-1].split("-")
     return f"{lo}–{hi}"
 
 
 def opt_txt(key, v):
+    """Display text for option v of a select field, in the current language."""
     return OPTIONS[key][v][0 if HE else 1]
 
 
@@ -275,12 +280,14 @@ for k, v in DEFAULTS.items():
 
 
 def apply_preset(name):
+    """Fill the form with one of the demo patients and clear the previous result."""
     for k, v in PRESETS[name].items():
         st.session_state[k] = v
     st.session_state.pop("result", None)
 
 
 def reset_form():
+    """Reset the form to the default values and clear the previous result."""
     for k, v in DEFAULTS.items():
         st.session_state[k] = v
     st.session_state.pop("result", None)
@@ -295,6 +302,7 @@ def cols(spec):
 
 
 def toggle_lang():
+    """Switch between Hebrew and English (called by the language button)."""
     st.session_state["lang"] = "en" if (st.session_state.get("lang") or "he") == "he" else "he"
 
 
@@ -323,6 +331,7 @@ tab_pred, tab_fair, tab_about = st.tabs([L("🩺  המלצה למטופל", "�
 
 
 def section(icon, title):
+    """Section heading inside the form: an icon and a title."""
     st.markdown(f'<div class="sec"><div class="ic">{icon}</div><div class="tt">{title}</div></div>',
                 unsafe_allow_html=True)
 
@@ -383,14 +392,16 @@ with tab_pred:
 
     if st.session_state.get("result"):
         s = st.session_state
+        # one-row table with the patient's data, in the column order the model was trained on (no race column)
         row = pd.DataFrame([{k: s[k] for k in DEFAULTS}])[num + cat]
-        p = float(model.predict_proba(row)[0, 1])
-        refer = p >= 0.5
+        p = float(model.predict_proba(row)[0, 1])   # probability of referral
+        refer = p >= 0.5                            # decision threshold 50%, as in the notebook
         cls = "refer" if refer else "home"
         head = L("מומלץ להפנות להמשך טיפול ושיקום", "Refer to continued care / rehab") if refer else \
             L("שחרור הביתה נראה מתאים", "Discharge home looks appropriate")
         note = L("ההמלצה היא כלי עזר. ההחלטה הסופית בידי הצוות הרפואי.",
                  "This is decision support. The final decision rests with the clinical team.")
+        # known limitation: low recall under age 50, so a "home" result there gets a manual-review warning
         young_warn = ""
         if s["age"] in AGES[:5] and not refer:
             young_warn = (f'<div class="note">⚠️ {L("במטופלים מתחת לגיל 50 המודל מפספס יותר. מומלץ לבחון את המטופל ידנית.", "The model misses more patients under 50. A manual review is recommended.")}</div>')
@@ -405,7 +416,8 @@ with tab_pred:
   <div class="note">{note}</div>{young_warn}
 </div>""", unsafe_allow_html=True)
 
-        # explanation: coefficient x transformed value, summed per original feature
+        # explanation ("why this recommendation"): for Logistic Regression, each feature's effect on the
+        # score is coefficient x value. One-hot columns are summed back to their original field; top 6 shown.
         x = pre.transform(row)[0]
         contrib = clf.coef_[0] * x
         owner = []
