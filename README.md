@@ -4,6 +4,8 @@
 
 FairRehab is a decision-support system that recommends, at hospital discharge, whether a diabetic patient should be **referred to continued care / rehabilitation** or **discharged home**. The focus is not only accuracy but **fairness across race and age groups**.
 
+**Live app:** https://rehab-referral-fairness.streamlit.app
+
 ## Results at a glance
 
 | Model | Accuracy | Recall | F1 | Equalized Odds diff (race) | Lowest recall across races |
@@ -17,7 +19,7 @@ The baseline missed 70% of Asian and Hispanic patients who needed rehab, and it 
 
 [Diabetes 130-US Hospitals for Years 1999-2008](https://archive.ics.uci.edu/dataset/296) (UCI), 101,766 admissions.
 
-- **Target `referred`:** 1 = discharge codes 3 (SNF), 6 (home health), 22 (rehab facility); 0 = code 1 (home). Other codes (death, hospice, transfers, unknown) are excluded. 89,080 patients remain, 32.4% referred.
+- **Target `referred`:** 1 = discharge codes 3 (SNF), 6 (home health), 22 (rehab facility); 0 = code 1 (home). Other codes (death, hospice, transfers, unknown) are excluded, and 3 rows with gender `Unknown/Invalid` are removed. 89,080 admissions remain, 32.4% referred. Each row is one hospital admission; the same person can appear more than once (about 71,500 distinct patients).
 - **Protected attributes:** race, age group (<50, 50-70, 70+), gender.
 
 ## Method
@@ -40,11 +42,14 @@ Full comparison: [`results/comparison.csv`](results/comparison.csv).
 ## Repository structure
 
 ```
-app.py                      Streamlit app (prediction + explanation + fairness panel)
-requirements.txt            App dependencies
-models/referral_model.joblib  Chosen model (scikit-learn Pipeline)
-notebooks/fairness_project.ipynb  Full analysis: EDA, baseline, mitigation, comparison
-results/                    Charts and tables used in the report and slides
+app.py                            Streamlit app (prediction + explanation + fairness panel)
+referral_model.joblib             Chosen model 2b (scikit-learn Pipeline + its fairness metrics)
+requirements.txt                  App dependencies (scikit-learn pinned to 1.6.1)
+.streamlit/config.toml            App theme (light mode, colours)
+notebooks/fairness_project.ipynb  Full analysis, one section per project stage:
+                                    0 setup | A data + EDA | B fairness metrics + baseline
+                                    C five mitigation methods + comparison | D save the model
+results/                          Charts and comparison table used in the report and slides
 ```
 
 ## How to run
@@ -56,9 +61,9 @@ results/                    Charts and tables used in the report and slides
 pip install -r requirements.txt
 streamlit run app.py
 ```
-The app expects `referral_model.joblib` next to `app.py` or in `models/` (copy it from `MyDrive/fairness-project/models/`). The model was trained with scikit-learn 1.6.1, pinned in `requirements.txt`.
+The model file `referral_model.joblib` is already in the repository, next to `app.py`. To use a model you retrained in Colab, copy it from `MyDrive/fairness-project/models/` to the same place. The model was trained with scikit-learn 1.6.1, pinned in `requirements.txt`.
 
-**App (online):** deploy the repository on [Streamlit Community Cloud](https://share.streamlit.io) with `app.py` as the entry point.
+**App (online):** already deployed at https://rehab-referral-fairness.streamlit.app . To deploy your own copy, use [Streamlit Community Cloud](https://share.streamlit.io) with `app.py` as the entry point and Python 3.12.
 
 ## Limitations
 
